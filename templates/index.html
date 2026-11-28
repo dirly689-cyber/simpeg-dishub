@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard SIMPEG Dishub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-4">
+    <span class="navbar-brand fw-bold">SIMPEG Dinas Perhubungan</span>
+    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+</nav>
+<div class="container my-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card p-3 shadow-sm"><h6>Total Pegawai</h6><h3>{{ total_pegawai }}</h3></div></div>
+        <div class="col-md-4"><div class="card p-3 shadow-sm"><h6>PNS</h6><h3 class="text-success">{{ total_pns }}</h3></div></div>
+        <div class="col-md-4"><div class="card p-3 shadow-sm"><h6>PPPK</h6><h3 class="text-warning">{{ total_pppk }}</h3></div></div>
+    </div>
+    <div class="card p-3 shadow-sm mb-3">
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ keyword }}" class="form-control" placeholder="Cari nama atau NIP...">
+            <button class="btn btn-primary">Cari</button>
+        </form>
+    </div>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr><th>No</th><th>NIP</th><th>Nama</th><th>Pangkat / Golongan</th><th>Jabatan</th><th>Unit Kerja</th><th>Status</th><th>Aksi</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in pegawai_list %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ p['nip'] }}</td>
+                        <td class="fw-semibold">{{ p['nama'] }}</td>
+                        <td>{{ p['pangkat_golongan'] }}</td>
+                        <td>{{ p['jabatan'] }}</td>
+                        <td>{{ p['unit_kerja'] }}</td>
+                        <td><span class="badge {{ 'bg-success' if p['status_pegawai'] == 'PNS' else 'bg-warning text-dark' }}">{{ p['status_pegawai'] }}</span></td>
+                        <td><a href="/hapus/{{ p['id'] }}" class="btn btn-sm btn-danger" onclick="return confirm('Hapus data ini?')">Hapus</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
