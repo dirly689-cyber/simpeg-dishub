@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Slip Gaji - {{ pegawai['nama'] }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .card { border: none !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-light py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow-sm border-0 p-4 rounded-4">
+                    <!-- Header Instansi -->
+                    <div class="text-center border-bottom pb-3 mb-4">
+                        <h4 class="fw-bold text-uppercase mb-1">Dinas Perhubungan</h4>
+                        <p class="text-muted small mb-0">Pemerintah Daerah | Sistem Informasi Kepegawaian (SIMPEG)</p>
+                        <h5 class="fw-bold mt-3 text-primary">SLIP GAJI PEGAWAI</h5>
+                        <small class="text-muted">Periode: Bulan Berjalan 2026</small>
+                    </div>
+
+                    <!-- Info Pegawai -->
+                    <div class="row mb-3 small">
+                        <div class="col-6">
+                            <p class="mb-1"><strong>NIP:</strong> {{ pegawai['nip'] }}</p>
+                            <p class="mb-1"><strong>Nama:</strong> {{ pegawai['nama'] }}</p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <p class="mb-1"><strong>Jabatan:</strong> {{ pegawai['jabatan'] }}</p>
+                            <p class="mb-1"><strong>Golongan:</strong> {{ pegawai['golongan'] }} ({{ pegawai['status'] }})</p>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Gaji -->
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Komponen Penghasilan / Potongan</th>
+                                <th class="text-end">Jumlah (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Gaji Pokok</td>
+                                <td class="text-end">Rp {{ "{:,}".format(gaji['gaji_pokok']) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Tunjangan Jabatan</td>
+                                <td class="text-end">Rp {{ "{:,}".format(gaji['tunjangan_jabatan']) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Tunjangan Transportasi</td>
+                                <td class="text-end">Rp {{ "{:,}".format(gaji['tunjangan_transport']) }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-danger">Potongan Iuran / BPJS</td>
+                                <td class="text-end text-danger">- Rp {{ "{:,}".format(gaji['potongan']) }}</td>
+                            </tr>
+                            <tr class="table-secondary fw-bold">
+                                <td>TOTAL GAJI BERSIH</td>
+                                <td class="text-end text-success">Rp {{ "{:,}".format(gaji['total_gaji']) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Tanda Tangan -->
+                    <div class="row mt-5 text-center small">
+                        <div class="col-6"></div>
+                        <div class="col-6">
+                            <p class="mb-5">Mengetahui,<br>Pejabat Pembuat Komitmen</p>
+                            <p class="fw-bold text-decoration-underline mb-0">Drs. H. Ahmad Dishub, M.M.</p>
+                            <p class="text-muted">NIP. 197001011995031001</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="text-center mt-4 no-print d-flex justify-content-center gap-2">
+                        <a href="/" class="btn btn-secondary btn-sm px-4"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+                        <button onclick="window.print()" class="btn btn-primary btn-sm px-4"><i class="bi bi-printer me-1"></i> Cetak Slip Gaji</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -213,6 +213,12 @@
                                 {% endif %}
                             </td>
                             <td class="text-center">
+                                <a href="/detail/{{ p['id'] }}" class="btn btn-sm btn-outline-info me-1" title="Detail Profil">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/slip-gaji/{{ p['id'] }}" class="btn btn-sm btn-outline-success me-1" title="Cetak Slip Gaji">
+                                    <i class="bi bi-receipt"></i>
+                                </a>
                                 <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEdit{{ p['id'] }}" title="Edit">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
@@ -334,16 +340,33 @@
         </div>
     </div>
 
+    <!-- Elemen tersembunyi untuk menampung data JSON aman dari error linter -->
+    <div id="chartData" 
+         data-labels='{{ bidang_labels | tojson }}' 
+         data-counts='{{ bidang_counts | tojson }}'
+         data-pns='{{ pns }}'
+         data-pppk='{{ pppk }}'
+         data-honorer='{{ honorer }}'
+         style="display: none;">
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const container = document.getElementById('chartData');
+        const bidangLabels = JSON.parse(container.dataset.labels);
+        const bidangCounts = JSON.parse(container.dataset.counts);
+        const numPns = parseInt(container.dataset.pns);
+        const numPppk = parseInt(container.dataset.pppk);
+        const numHonorer = parseInt(container.dataset.honorer);
+
         // Grafik Batang Bidang
         new Chart(document.getElementById('bidangChart'), {
             type: 'bar',
             data: {
-                labels: {{ bidang_labels | tojson }},
+                labels: bidangLabels,
                 datasets: [{
                     label: 'Jumlah Pegawai',
-                    data: {{ bidang_counts | tojson }},
+                    data: bidangCounts,
                     backgroundColor: ['#102a5c', '#1b448e', '#f5b400', '#19a974', '#7b42bc'],
                     borderRadius: 8
                 }]
@@ -361,7 +384,7 @@
             data: {
                 labels: ['PNS', 'PPPK', 'Honorer'],
                 datasets: [{
-                    data: [{{ pns }}, {{ pppk }}, {{ honorer }}],
+                    data: [numPns, numPppk, numHonorer],
                     backgroundColor: ['#19a974', '#f5b400', '#7b42bc'],
                     borderWidth: 2
                 }]

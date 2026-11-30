@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Pegawai - SIMPEG Dishub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-primary text-white py-3 rounded-top-4 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Profil Lengkap Pegawai</h5>
+                        <a href="/" class="btn btn-light btn-sm"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+                    </div>
+                    <div class="card-body p-4">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th class="text-muted w-25">NIP</th>
+                                <td class="fw-bold font-monospace">: {{ pegawai['nip'] }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Nama Lengkap</th>
+                                <td class="fw-bold">: {{ pegawai['nama'] }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Jabatan</th>
+                                <td class="">: {{ pegawai['jabatan'] }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Bidang Dishub</th>
+                                <td class="">: <span class="badge bg-secondary">{{ pegawai['bidang'] }}</span></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Pangkat / Golongan</th>
+                                <td class="fw-bold text-primary">: {{ pegawai['golongan'] }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Status Kepegawaian</th>
+                                <td class="">: <span class="badge bg-success">{{ pegawai['status'] }}</span></td>
+                            </tr>
+                        </table>
+                        <div class="text-end mt-4">
+                            <a href="/slip-gaji/{{ pegawai['id'] }}" class="btn btn-success">
+                                <i class="bi bi-receipt me-1"></i> Lihat & Cetak Slip Gaji
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
