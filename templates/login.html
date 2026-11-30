@@ -2,17 +2,97 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Login - SIMPEG Dishub</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SIMPEG Dinas Perhubungan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0b1f44 0%, #163a7a 60%, #1e4d9b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            max-width: 420px;
+            width: 100%;
+            border-top: 6px solid #f5b400;
+        }
+        .badge-dishub {
+            background: #0b1f44;
+            color: #f5b400;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 15px;
+            box-shadow: 0 8px 20px rgba(11, 31, 68, 0.25);
+        }
+        .btn-dishub {
+            background: linear-gradient(90deg, #0b1f44, #1b448e);
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .btn-dishub:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(27, 68, 142, 0.4);
+            color: #f5b400;
+        }
+    </style>
 </head>
-<body class="bg-primary d-flex align-items-center justify-content-center vh-100">
-    <div class="card p-4 shadow" style="width: 350px;">
-        <h4 class="text-center mb-3 fw-bold">SIMPEG DISHUB</h4>
+<body>
+    <div class="login-card p-4 p-md-5 m-3">
+        <div class="text-center mb-4">
+            <div class="badge-dishub">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1">SIMPEG DISHUB</h4>
+            <p class="text-muted small">Sistem Informasi Kepegawaian Dinas Perhubungan</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2 small text-center">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
         <form method="POST">
-            <div class="mb-3"><input type="text" name="username" class="form-control" placeholder="Username (admin)" required></div>
-            <div class="mb-3"><input type="password" name="password" class="form-control" placeholder="Password (dishub2026)" required></div>
-            <button type="submit" class="btn btn-success w-100">Masuk</button>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-secondary">Username Administrator</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person text-primary"></i></span>
+                    <input type="text" name="username" class="form-control" placeholder="Masukkan username" value="admin" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold text-secondary">Kata Sandi</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock text-primary"></i></span>
+                    <input type="password" name="password" class="form-control" placeholder="Masukkan password" value="dishub123" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-dishub w-100">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Dashboard
+            </button>
         </form>
+        <div class="text-center mt-4">
+            <small class="text-muted">Default: <b>admin</b> / <b>dishub123</b></small>
+        </div>
     </div>
 </body>
 </html>

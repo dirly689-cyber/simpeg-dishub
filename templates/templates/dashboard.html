@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SIMPEG Dinas Perhubungan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f0f3f8;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-dishub {
+            background: linear-gradient(90deg, #0b1f44 0%, #173b7a 100%);
+            border-bottom: 4px solid #f5b400;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 16px;
+            color: white;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+        .bg-grad-blue { background: linear-gradient(135deg, #102a5c, #2456b3); }
+        .bg-grad-green { background: linear-gradient(135deg, #0d6e4c, #19a974); }
+        .bg-grad-amber { background: linear-gradient(135deg, #b87b00, #f5b400); color: #1a1a1a; }
+        .bg-grad-purple { background: linear-gradient(135deg, #4b237a, #7b42bc); }
+        .content-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .table thead th {
+            background-color: #0b1f44;
+            color: #ffffff;
+            font-weight: 500;
+            border: none;
+        }
+        .badge-pns { background-color: #d1fae5; color: #065f46; }
+        .badge-pppk { background-color: #fef3c7; color: #92400e; }
+        .badge-honorer { background-color: #ede9fe; color: #5b21b6; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-dishub py-3 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+                <i class="bi bi-building-gear fs-3 text-warning me-2"></i>
+                <div>
+                    <span class="d-block lh-1">SIMPEG DISHUB</span>
+                    <small class="fs-6 fw-normal text-light opacity-75" style="font-size: 0.75rem !important;">Dinas Perhubungan</small>
+                </div>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white small d-none d-md-inline"><i class="bi bi-person-circle text-warning me-1"></i> Halo, <b>{{ session['user'] }}</b></span>
+                <a href="/logout" class="btn btn-outline-warning btn-sm rounded-pill px-3">
+                    <i class="bi bi-box-arrow-right me-1"></i> Keluar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Notifikasi Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Kartu Statistik -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card bg-grad-blue p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small opacity-75">Total Pegawai</p>
+                            <h2 class="fw-bold mb-0">{{ total }}</h2>
+                        </div>
+                        <i class="bi bi-people-fill fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card bg-grad-green p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small opacity-75">Pegawai PNS</p>
+                            <h2 class="fw-bold mb-0">{{ pns }}</h2>
+                        </div>
+                        <i class="bi bi-person-badge-fill fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card bg-grad-amber p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small opacity-75">Pegawai PPPK</p>
+                            <h2 class="fw-bold mb-0">{{ pppk }}</h2>
+                        </div>
+                        <i class="bi bi-person-check-fill fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card bg-grad-purple p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small opacity-75">Tenaga Honorer</p>
+                            <h2 class="fw-bold mb-0">{{ honorer }}</h2>
+                        </div>
+                        <i class="bi bi-person-lines-fill fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik Statistik -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card content-card p-4 h-100">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Distribusi Pegawai per Bidang</h6>
+                    <canvas id="bidangChart" height="140"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card content-card p-4 h-100">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Komposisi Status Kepegawaian</h6>
+                    <div style="max-height: 230px; display: flex; justify-content: center;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabel Data Pegawai -->
+        <div class="card content-card p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark">Daftar Induk Pegawai Dishub</h5>
+                    <small class="text-muted">Menampilkan {{ pegawai|length }} data pegawai terdaftar</small>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
+                    <i class="bi bi-plus-circle me-1"></i> Tambah Pegawai Baru
+                </button>
+            </div>
+
+            <!-- Form Pencarian & Filter -->
+            <form method="GET" class="row g-2 mb-4">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Cari NIP, Nama, atau Jabatan..." value="{{ q }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="bidang" class="form-select">
+                        <option value="">-- Semua Bidang --</option>
+                        {% for b in ['Lalu Lintas', 'Angkutan Jalan', 'Sarana & Prasarana', 'Pengendalian Operasional', 'Sekretariat'] %}
+                            <option value="{{ b }}" {% if filter_bidang == b %}selected{% endif %}>{{ b }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100">Filter</button>
+                    <a href="/" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NIP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Jabatan</th>
+                            <th>Bidang</th>
+                            <th>Gol.</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pegawai %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="font-monospace small">{{ p['nip'] }}</td>
+                            <td class="fw-semibold">{{ p['nama'] }}</td>
+                            <td>{{ p['jabatan'] }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ p['bidang'] }}</span></td>
+                            <td><span class="fw-bold text-primary">{{ p['golongan'] }}</span></td>
+                            <td>
+                                {% if p['status'] == 'PNS' %}
+                                    <span class="badge badge-pns px-3 py-2 rounded-pill">PNS</span>
+                                {% elif p['status'] == 'PPPK' %}
+                                    <span class="badge badge-pppk px-3 py-2 rounded-pill">PPPK</span>
+                                {% else %}
+                                    <span class="badge badge-honorer px-3 py-2 rounded-pill">Honorer</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEdit{{ p['id'] }}" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <a href="/hapus/{{ p['id'] }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin ingin menghapus data {{ p['nama'] }}?')" title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Modal Edit Pegawai -->
+                        <div class="modal fade" id="modalEdit{{ p['id'] }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <form method="POST" action="/edit/{{ p['id'] }}" class="modal-content">
+                                    <div class="modal-header bg-primary text-white">
+                                        <h5 class="modal-title">Edit Data Pegawai</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold">NIP</label>
+                                            <input type="text" name="nip" class="form-control" value="{{ p['nip'] }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold">Nama Lengkap</label>
+                                            <input type="text" name="nama" class="form-control" value="{{ p['nama'] }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold">Jabatan</label>
+                                            <input type="text" name="jabatan" class="form-control" value="{{ p['jabatan'] }}" required>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label small fw-bold">Bidang</label>
+                                                <select name="bidang" class="form-select">
+                                                    {% for b in ['Lalu Lintas', 'Angkutan Jalan', 'Sarana & Prasarana', 'Pengendalian Operasional', 'Sekretariat'] %}
+                                                        <option value="{{ b }}" {% if p['bidang'] == b %}selected{% endif %}>{{ b }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label small fw-bold">Golongan</label>
+                                                <input type="text" name="golongan" class="form-control" value="{{ p['golongan'] }}" required>
+                                            </div>
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label small fw-bold">Status</label>
+                                                <select name="status" class="form-select">
+                                                    {% for s in ['PNS', 'PPPK', 'Honorer'] %}
+                                                        <option value="{{ s }}" {% if p['status'] == s %}selected{% endif %}>{{ s }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pegawai -->
+    <div class="modal fade" id="modalTambah" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="POST" action="/tambah" class="modal-content">
+                <div class="modal-header" style="background-color: #0b1f44; color: white;">
+                    <h5 class="modal-title"><i class="bi bi-person-plus-fill text-warning me-2"></i>Tambah Pegawai Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">NIP (18 Digit)</label>
+                        <input type="text" name="nip" class="form-control" placeholder="Contoh: 199508172022031001" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Nama Lengkap & Gelar</label>
+                        <input type="text" name="nama" class="form-control" placeholder="Contoh: Budi Santoso, S.T." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Jabatan</label>
+                        <input type="text" name="jabatan" class="form-control" placeholder="Contoh: Pengawas Lalu Lintas" required>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Bidang</label>
+                            <select name="bidang" class="form-select">
+                                <option value="Lalu Lintas">Lalu Lintas</option>
+                                <option value="Angkutan Jalan">Angkutan Jalan</option>
+                                <option value="Sarana & Prasarana">Sarana & Prasarana</option>
+                                <option value="Pengendalian Operasional">Pengendalian Operasional</option>
+                                <option value="Sekretariat">Sekretariat</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label small fw-bold">Golongan</label>
+                            <input type="text" name="golongan" class="form-control" placeholder="III/a" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label small fw-bold">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="PNS">PNS</option>
+                                <option value="PPPK">PPPK</option>
+                                <option value="Honorer">Honorer</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Grafik Batang Bidang
+        new Chart(document.getElementById('bidangChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ bidang_labels | tojson }},
+                datasets: [{
+                    label: 'Jumlah Pegawai',
+                    data: {{ bidang_counts | tojson }},
+                    backgroundColor: ['#102a5c', '#1b448e', '#f5b400', '#19a974', '#7b42bc'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } }
+            }
+        });
+
+        // Grafik Donat Status
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['PNS', 'PPPK', 'Honorer'],
+                datasets: [{
+                    data: [{{ pns }}, {{ pppk }}, {{ honorer }}],
+                    backgroundColor: ['#19a974', '#f5b400', '#7b42bc'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    </script>
+</body>
+</html>
